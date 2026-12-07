@@ -136,7 +136,7 @@ export const SpecificationsField: ArrayFieldClientComponent = ({ path }) => {
           <tbody>
             {rows.map((row, index) => (
               <SpecificationRow
-                key={row.id}
+                key={`${path}-${index}`}
                 path={`${path}.${index}`}
                 index={index}
                 attributes={attributes}
