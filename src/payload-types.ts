@@ -452,7 +452,7 @@ export interface Product {
       }[]
     | null;
   /**
-   * Pick a category attribute and enter a verified value. Use the paste tool above for manufacturer HTML tables; imported rows appear on the product page but do not affect filters or comparison.
+   * Names matching an attribute for this category remain available to filters and comparisons. Other labels are shown as product specifications.
    */
   specs?:
     | {

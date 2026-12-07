@@ -13,7 +13,7 @@ const idOf = (v: unknown): number | null => {
   return null
 }
 
-type AttrDoc = { id: number; type: SpecType; choices?: { value: string }[] | null }
+type AttrDoc = { id: number; label?: string; key?: string; type: SpecType; choices?: { value: string }[] | null }
 
 async function loadAttributes(req: PayloadRequest, ids: number[]): Promise<Map<number, AttrDoc>> {
   if (ids.length === 0) return new Map()
@@ -44,16 +44,37 @@ export const Products: CollectionConfig = {
   hooks: {
     beforeChange: [
       // Canonicalise spec values ("yes" becomes "Yes", "12,5" becomes 12.5) and keep a numeric copy for filtering.
-      async ({ data, req }) => {
-        const rows = (data as { specs?: { attribute?: unknown; value?: string; valueNumber?: number | null }[] }).specs
+      async ({ data, originalDoc, req }) => {
+        const rows = (data as { category?: unknown; specs?: { attribute?: unknown; label?: string | null; value?: string; valueNumber?: number | null }[] }).specs
         if (!Array.isArray(rows) || rows.length === 0) return data
-        const ids = [...new Set(rows.map((r) => idOf(r.attribute)).filter((n): n is number => n !== null))]
+        const categoryId = idOf((data as { category?: unknown }).category) ?? idOf(originalDoc?.category)
+        let categoryAttributes = new Set<number>()
+        if (categoryId) {
+          try {
+            const category = await req.payload.findByID({ collection: 'categories', id: categoryId, depth: 0, locale: 'en', req })
+            categoryAttributes = new Set((category.specAttributes ?? []).map((item) => idOf(item)).filter((id): id is number => id !== null))
+          } catch {
+            // Keep unmatched labels as display-only rows if category attributes cannot be loaded.
+          }
+        }
+        const ids = [...new Set([
+          ...rows.map((r) => idOf(r.attribute)).filter((n): n is number => n !== null),
+          ...categoryAttributes,
+        ])]
         const attrs = await loadAttributes(req, ids)
         data.specs = rows.map((r) => {
-          const attr = attrs.get(idOf(r.attribute) ?? -1)
-          if (!attr) return r
+          const typedLabel = r.label?.trim()
+          const normalise = (value: string) => value.trim().toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')
+          const matched = typedLabel
+            ? [...categoryAttributes].map((id) => attrs.get(id)).find((attr) => attr && (
+              normalise(attr.label ?? '') === normalise(typedLabel) || normalise(attr.key ?? '') === normalise(typedLabel)
+            ))
+            : undefined
+          const attributeId = matched?.id ?? (typedLabel ? null : idOf(r.attribute))
+          const attr = attributeId === null ? undefined : attrs.get(attributeId ?? -1)
+          if (!attr) return typedLabel ? { ...r, attribute: null, valueNumber: null } : r
           const n = normaliseSpecValue(attr, r.value)
-          return n.ok ? { ...r, value: n.value, valueNumber: n.number } : r
+          return n.ok ? { ...r, attribute: attr.id, value: n.value, valueNumber: n.number } : { ...r, attribute: attr.id }
         })
         return data
       },
@@ -115,7 +136,10 @@ export const Products: CollectionConfig = {
               name: 'specs',
               type: 'array',
               labels: { singular: 'Specification', plural: 'Specifications' },
-              admin: { description: 'Pick a category attribute and enter a verified value. Use the paste tool above for manufacturer HTML tables; imported rows appear on the product page but do not affect filters or comparison.' },
+              admin: {
+                description: 'Names matching an attribute for this category remain available to filters and comparisons. Other labels are shown as product specifications.',
+                components: { Field: '/components/admin/SpecificationsField#SpecificationsField' },
+              },
               fields: [
                 {
                   name: 'attribute',
