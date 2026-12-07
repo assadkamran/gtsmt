@@ -3,6 +3,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import type { ArrayFieldClientComponent } from 'payload'
 import { Button, useField, useForm } from '@payloadcms/ui'
+import { parseSpecificationTable, type ImportedSpec } from './SpecificationsHTMLImporter'
 
 type AttributeOption = { id: number; label: string }
 
@@ -26,6 +27,32 @@ function inputStyle(): CSSProperties {
     color: 'var(--theme-elevation-800)',
     font: 'inherit',
   }
+}
+
+function escapeHTML(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ?? character)
+}
+
+function specsToHTML(rows: unknown[], attributes: Map<string, string>): string {
+  const groups = new Map<string, { label: string; value: string }[]>()
+  for (const entry of rows) {
+    if (!entry || typeof entry !== 'object') continue
+    const row = entry as { label?: unknown; section?: unknown; value?: unknown; attribute?: unknown }
+    const relation = relationId(row.attribute) ?? ''
+    const label = typeof row.label === 'string' && row.label.trim() ? row.label.trim() : attributes.get(relation) ?? ''
+    const value = typeof row.value === 'string' ? row.value.trim() : ''
+    if (!label && !value) continue
+    const section = typeof row.section === 'string' ? row.section.trim() : ''
+    const group = groups.get(section) ?? []
+    group.push({ label, value })
+    groups.set(section, group)
+  }
+  if (groups.size === 0) return '<table>\n  <tr>\n    <td>Specification</td>\n    <td>Value</td>\n  </tr>\n</table>'
+  return [...groups.entries()].map(([section, items]) => {
+    const heading = section ? `<h3>${escapeHTML(section)}</h3>\n` : ''
+    const body = items.map((item) => `  <tr>\n    <td>${escapeHTML(item.label)}</td>\n    <td>${escapeHTML(item.value)}</td>\n  </tr>`).join('\n')
+    return `${heading}<table>\n${body}\n</table>`
+  }).join('\n\n')
 }
 
 function SpecificationRow({ path, index, attributes, disabled, canMoveUp, canMoveDown, onMove, onRemove }: {
@@ -84,9 +111,13 @@ function SpecificationRow({ path, index, attributes, disabled, canMoveUp, canMov
 }
 
 export const SpecificationsField: ArrayFieldClientComponent = ({ path }) => {
-  const { addFieldRow, disabled: formDisabled, moveFieldRow, removeFieldRow } = useForm()
+  const { addFieldRow, disabled: formDisabled, getDataByPath, moveFieldRow, removeFieldRow, replaceFieldRow } = useForm()
   const { disabled: fieldDisabled, rows = [] } = useField({ path, hasRows: true })
   const [attributes, setAttributes] = useState<Map<string, string>>(new Map())
+  const [mode, setMode] = useState<'visual' | 'html'>('visual')
+  const [html, setHTML] = useState('')
+  const [htmlMessage, setHTMLMessage] = useState('')
+  const [htmlError, setHTMLError] = useState(false)
   const disabled = formDisabled || fieldDisabled
 
   useEffect(() => {
@@ -116,14 +147,82 @@ export const SpecificationsField: ArrayFieldClientComponent = ({ path }) => {
     })
   }
 
+  const openHTML = () => {
+    const currentRows = getDataByPath<unknown[]>(path) ?? []
+    setHTML(specsToHTML(currentRows, attributes))
+    setHTMLMessage('')
+    setHTMLError(false)
+    setMode('html')
+  }
+
+  const applyHTML = () => {
+    let parsed: ImportedSpec[]
+    try {
+      parsed = parseSpecificationTable(html)
+      if (!parsed.length) throw new Error('No two-column specification rows were found.')
+    } catch (cause) {
+      setHTMLError(true)
+      setHTMLMessage(cause instanceof Error ? cause.message : 'Could not read the specification table.')
+      return
+    }
+    if (disabled) return
+    const currentRows = getDataByPath<unknown[]>(path) ?? []
+    const fieldState = (value: string | null) => ({ initialValue: value, valid: true, value })
+    const subFieldState = (row: ImportedSpec) => ({
+      attribute: fieldState(null),
+      label: fieldState(row.label),
+      section: fieldState(row.section || null),
+      value: fieldState(row.value),
+      valueNumber: fieldState(null),
+    })
+    const sharedCount = Math.min(currentRows.length, parsed.length)
+    for (let index = 0; index < sharedCount; index += 1) {
+      replaceFieldRow({ path, rowIndex: index, schemaPath: 'products.specs', subFieldState: subFieldState(parsed[index]) })
+    }
+    for (let index = currentRows.length - 1; index >= parsed.length; index -= 1) {
+      removeFieldRow({ path, rowIndex: index })
+    }
+    for (let index = currentRows.length; index < parsed.length; index += 1) {
+      addFieldRow({ path, rowIndex: index, schemaPath: 'products.specs', subFieldState: subFieldState(parsed[index]) })
+    }
+    setMode('visual')
+  }
+
   return (
     <div className="field-type" style={{ width: '100%' }}>
-      <div style={{ marginBottom: '0.75rem' }}>
-        <strong>Specifications</strong>
-        <p style={{ margin: '0.25rem 0 0', color: 'var(--theme-elevation-500)' }}>
-          Enter each specification and its value. Names matching an attribute for this category remain available to filters and comparisons.
-        </p>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', marginBottom: '0.75rem' }}>
+        <div>
+          <strong>Specifications</strong>
+          <p style={{ margin: '0.25rem 0 0', color: 'var(--theme-elevation-500)' }}>
+            Enter each specification and its value. Names matching an attribute for this category remain available to filters and comparisons.
+          </p>
+        </div>
+        <div style={{ display: 'flex', gap: '0.35rem', flexShrink: 0 }}>
+          <Button type="button" buttonStyle={mode === 'visual' ? 'primary' : 'secondary'} size="small" disabled={disabled || mode === 'visual'} onClick={() => setMode('visual')}>Visual</Button>
+          <Button type="button" buttonStyle={mode === 'html' ? 'primary' : 'secondary'} size="small" disabled={disabled || mode === 'html'} onClick={openHTML}>HTML</Button>
+        </div>
       </div>
+      {mode === 'html' ? (
+        <div>
+          <textarea
+            aria-label="Edit specifications as HTML"
+            maxLength={500_000}
+            rows={18}
+            spellCheck={false}
+            value={html}
+            onChange={(event) => { setHTML(event.target.value); setHTMLMessage('') }}
+            style={{ ...inputStyle(), height: 'auto', minHeight: '20rem', resize: 'vertical', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', lineHeight: 1.5 }}
+            disabled={disabled}
+          />
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.5rem', marginTop: '0.75rem' }}>
+            <Button type="button" buttonStyle="primary" size="medium" disabled={disabled} onClick={applyHTML}>Apply to specifications</Button>
+            <Button type="button" buttonStyle="secondary" size="medium" disabled={disabled} onClick={() => setMode('visual')}>Cancel</Button>
+            <span style={{ color: 'var(--theme-elevation-500)' }}>Rows are saved as plain text; pasted HTML is never rendered.</span>
+          </div>
+          {htmlMessage && <p role={htmlError ? 'alert' : 'status'} style={{ color: htmlError ? 'var(--theme-error-500)' : 'var(--theme-elevation-600)' }}>{htmlMessage}</p>}
+        </div>
+      ) : (
+      <>
       <div style={{ width: '100%', overflowX: 'auto' }}>
         <table style={{ width: '100%', minWidth: '38rem', borderCollapse: 'collapse', textAlign: 'left' }}>
           <thead style={{ background: 'var(--theme-elevation-100)', color: 'var(--theme-elevation-600)' }}>
@@ -153,6 +252,8 @@ export const SpecificationsField: ArrayFieldClientComponent = ({ path }) => {
       <div style={{ marginTop: '0.75rem' }}>
         <Button type="button" buttonStyle="dashed" size="medium" disabled={disabled} onClick={addRow}>+ Add specification</Button>
       </div>
+      </>
+      )}
     </div>
   )
 }

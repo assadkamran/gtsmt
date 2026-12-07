@@ -186,7 +186,7 @@ export const Products: CollectionConfig = {
             {
               name: 'compatibility',
               type: 'array',
-              admin: { description: 'Machine models this product fits. Only entries marked Verified appear on the website.' },
+              admin: { components: { Field: '/components/admin/CompatibilityField#CompatibilityField' } },
               fields: [
                 { name: 'machineModel', type: 'relationship', relationTo: 'machine-models', required: true },
                 { name: 'verified', type: 'checkbox', defaultValue: false },

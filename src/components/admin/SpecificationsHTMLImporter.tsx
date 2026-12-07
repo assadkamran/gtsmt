@@ -4,7 +4,7 @@ import { useState } from 'react'
 import type { UIFieldClientComponent } from 'payload'
 import { Button, useForm } from '@payloadcms/ui'
 
-type ImportedSpec = { label: string; section: string; value: string }
+export type ImportedSpec = { label: string; section: string; value: string }
 const MAX_SOURCE_LENGTH = 500_000
 const HEADER_LABELS = new Set(['specification', 'specifications', 'parameter', 'parameters', 'item', 'property', 'name', 'key'])
 const HEADER_VALUES = new Set(['value', 'values', 'description', 'specification', 'specifications'])
@@ -27,7 +27,7 @@ function precedingHeading(table: HTMLTableElement, document: Document): string {
   return result
 }
 
-function parseTableText(source: string): ImportedSpec[] {
+export function parseSpecificationTable(source: string): ImportedSpec[] {
   if (source.length > MAX_SOURCE_LENGTH) throw new Error('The pasted content is too large. Keep it under 500 KB.')
   const document = new DOMParser().parseFromString(source, 'text/html')
   const tables = Array.from(document.querySelectorAll('table'))
@@ -71,7 +71,7 @@ export const SpecificationsHTMLImporter: UIFieldClientComponent = () => {
 
   const previewRows = () => {
     try {
-      const rows = parseTableText(source)
+      const rows = parseSpecificationTable(source)
       if (rows.length === 0) throw new Error('No two-column specification rows were found. Paste an HTML table or a tab-separated table.')
       setPreview(rows)
       setError(false)

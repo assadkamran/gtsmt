@@ -470,9 +470,6 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
-  /**
-   * Machine models this product fits. Only entries marked Verified appear on the website.
-   */
   compatibility?:
     | {
         machineModel: number | MachineModel;
