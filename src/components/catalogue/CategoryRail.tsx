@@ -35,11 +35,11 @@ export function RailList({ division, tree, current }: { division: Division; tree
 
 export function CategoryRail({ division, tree, current, topic, before }: { division: Division; tree: CategoryTree; current?: Category; topic?: string; before?: ReactNode }) {
   return (
-    <aside className="space-y-5">
+    <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
       {before}
       <div className="hidden rounded-card border border-line bg-white p-3.5 lg:block">
         <p className="px-3 pb-2 text-xs font-bold uppercase tracking-[0.12em] text-muted">Browse {noun[division]}</p>
-        <nav aria-label={`Browse ${noun[division]}`}><RailList division={division} tree={tree} current={current} /></nav>
+        <nav aria-label={`Browse ${noun[division]}`} className="max-h-[min(65vh,38rem)] overflow-y-auto overscroll-contain pr-1"><RailList division={division} tree={tree} current={current} /></nav>
       </div>
       <details className="rounded-card border border-line bg-white lg:hidden">
         <summary className="cursor-pointer list-none px-4 py-3.5 text-[0.9375rem] font-semibold text-dark-900 [&::-webkit-details-marker]:hidden">Browse {noun[division]}</summary>
