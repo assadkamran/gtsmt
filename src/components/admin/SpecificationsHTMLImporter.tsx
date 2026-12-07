@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import type { UIFieldClientComponent } from 'payload'
-import { useForm } from '@payloadcms/ui'
+import { Button, useForm } from '@payloadcms/ui'
 
 type ImportedSpec = { label: string; section: string; value: string }
 const MAX_SOURCE_LENGTH = 500_000
@@ -129,13 +129,28 @@ export const SpecificationsHTMLImporter: UIFieldClientComponent = () => {
           Imported rows appear on the product page and stay out of filters and comparisons.
         </p>
       </div>
-      <label htmlFor="specifications-html-input" className="field-label">HTML table or copied table</label>
-      <div className="textarea">
+      <label htmlFor="specifications-html-input" className="field-label">Specification HTML</label>
+      <div className="textarea" style={{ width: '100%' }}>
         <textarea
           id="specifications-html-input"
-          rows={7}
+          rows={14}
           maxLength={MAX_SOURCE_LENGTH}
           value={source}
+          style={{
+            display: 'block',
+            width: '100%',
+            minHeight: '320px',
+            boxSizing: 'border-box',
+            resize: 'vertical',
+            padding: '0.875rem 1rem',
+            border: '1px solid var(--theme-elevation-250)',
+            borderRadius: '4px',
+            background: 'var(--theme-input-bg)',
+            color: 'var(--theme-elevation-800)',
+            fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+            fontSize: '0.875rem',
+            lineHeight: 1.5,
+          }}
           disabled={disabled}
           onChange={(event) => { setSource(event.target.value); setPreview([]); setMessage('') }}
           onPaste={handlePaste}
@@ -144,9 +159,9 @@ export const SpecificationsHTMLImporter: UIFieldClientComponent = () => {
         />
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.75rem' }}>
-        <button type="button" className="btn btn--style-primary" onClick={previewRows} disabled={disabled || !source.trim()}>Preview rows</button>
-        <button type="button" className="btn btn--style-secondary" onClick={addRows} disabled={disabled || preview.length === 0}>Add rows to specifications</button>
-        <button type="button" className="btn btn--style-secondary" onClick={() => { setSource(''); setPreview([]); setMessage(''); setError(false) }} disabled={disabled || !source}>Clear</button>
+        <Button type="button" buttonStyle="primary" size="medium" onClick={previewRows} disabled={disabled || !source.trim()}>Preview table</Button>
+        <Button type="button" buttonStyle="secondary" size="medium" onClick={addRows} disabled={disabled || preview.length === 0}>Add rows to specifications</Button>
+        <Button type="button" buttonStyle="secondary" size="medium" onClick={() => { setSource(''); setPreview([]); setMessage(''); setError(false) }} disabled={disabled || !source}>Clear</Button>
       </div>
       {message && <p role={error ? 'alert' : 'status'} style={{ margin: '0.75rem 0 0', color: error ? 'var(--theme-error-500)' : 'var(--theme-elevation-600)' }}>{message}</p>}
       {preview.length > 0 && (
