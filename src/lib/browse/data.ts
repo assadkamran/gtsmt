@@ -75,7 +75,6 @@ async function load(categoryId: number): Promise<Dataset | null> {
       select: { title: true, slug: true, partNumber: true, manufacturer: true, partOrigin: true, compatibility: true, specs: true, gallery: true, createdAt: true },
       populate: {
         'spec-attributes': { key: true, label: true, type: true, unit: true, filterable: true, comparable: true, sortOrder: true },
-        media: { url: true, alt: true },
         manufacturers: { name: true },
         'machine-models': { name: true, manufacturer: true },
       },
