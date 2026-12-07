@@ -1464,7 +1464,13 @@ export interface SiteSetting {
   id: number;
   legalName?: string | null;
   tagline?: string | null;
+  /**
+   * Main transparent logo for the site header and other light backgrounds. A wide PNG works best.
+   */
   logo?: (number | null) | Media;
+  /**
+   * Optional light-colour version for the dark footer. If blank, the existing text logo is used.
+   */
   logoLight?: (number | null) | Media;
   address?: string | null;
   email?: string | null;

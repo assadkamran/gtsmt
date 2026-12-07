@@ -16,7 +16,7 @@ export async function SiteFooter() {
       <div className="mx-auto max-w-page px-6 pb-8 pt-16 lg:px-10">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
           <div>
-            <Logo light />
+            <Logo light logo={s?.logo && typeof s.logo === 'object' ? s.logo : null} logoLight={s?.logoLight && typeof s.logoLight === 'object' ? s.logoLight : null} />
             <address className="mt-4 space-y-1 text-[0.9375rem] not-italic">
               {s?.legalName && <p className="font-semibold text-white">{s.legalName}</p>}
               {s?.address && <p className="whitespace-pre-line">{s.address}</p>}

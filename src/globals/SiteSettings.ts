@@ -18,8 +18,8 @@ export const SiteSettings: GlobalConfig = {
           fields: [
             { name: 'legalName', type: 'text' },
             { name: 'tagline', type: 'text', localized: true },
-            { name: 'logo', type: 'upload', relationTo: 'media' },
-            { name: 'logoLight', type: 'upload', relationTo: 'media', label: 'Logo for dark backgrounds' },
+            { name: 'logo', type: 'upload', relationTo: 'media', admin: { description: 'Main transparent logo for the site header and other light backgrounds. A wide PNG works best.' } },
+            { name: 'logoLight', type: 'upload', relationTo: 'media', label: 'Logo for dark backgrounds', admin: { description: 'Optional light-colour version for the dark footer. If blank, the existing text logo is used.' } },
             { name: 'address', type: 'textarea' },
             { name: 'email', type: 'email' },
             { name: 'salesEmail', type: 'email' },

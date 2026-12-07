@@ -5,6 +5,8 @@ import { SearchDialog } from './search/SearchDialog'
 export async function SiteHeader() {
   const s = await getSettings()
   const contact = [s?.email, s?.phone].filter(Boolean).join('  ·  ')
+  const logo = s?.logo && typeof s.logo === 'object' ? s.logo : null
+  const logoLight = s?.logoLight && typeof s.logoLight === 'object' ? s.logoLight : null
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-control focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-dark-900">Skip to content</a>
@@ -15,7 +17,7 @@ export async function SiteHeader() {
         </div>
       </div>
       <header className="sticky top-0 z-50 border-b border-line bg-white">
-        <HeaderNav />
+        <HeaderNav logo={logo} logoLight={logoLight} />
       </header>
       <SearchDialog />
     </>

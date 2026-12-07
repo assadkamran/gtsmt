@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { ArrowRight, ChevronDown, Menu, Search, X } from 'lucide-react'
-import { Logo } from './Logo'
+import { Logo, type LogoAsset } from './Logo'
 import { Button } from './Button'
 import { openSearch } from './search/openSearch'
 import { equipmentGroups, partsGroups, solutionLinks, type NavGroup, type NavLink } from '@/lib/nav'
@@ -47,7 +47,7 @@ function Feature({ title, text, href, cta }: { title: string; text: string; href
   )
 }
 
-export function HeaderNav() {
+export function HeaderNav({ logo, logoLight }: { logo?: LogoAsset | null; logoLight?: LogoAsset | null }) {
   const pathname = usePathname()
   const [open, setOpen] = useState<MegaId | null>(null)
   const [drawer, setDrawer] = useState(false)
@@ -101,7 +101,7 @@ export function HeaderNav() {
   return (
     <div ref={headerRef} className="relative">
       <div className="mx-auto flex h-[4.5rem] max-w-page items-center gap-3 px-5 sm:gap-6 sm:px-6 lg:px-10 xl:gap-4 2xl:gap-6">
-        <Logo />
+        <Logo logo={logo} logoLight={logoLight} />
         <nav aria-label="Primary" className="ml-1 hidden flex-1 items-center xl:flex 2xl:ml-2">
           <Link href="/" className={`whitespace-nowrap px-2 py-[1.625rem] 2xl:px-2.5 text-[0.78125rem] font-semibold uppercase tracking-[0.04em] ${pathname === '/' ? 'text-accent-text shadow-[inset_0_-3px_0_var(--color-accent)]' : 'text-dark-900 hover:text-accent-text'}`}>Home</Link>
           {trigger('solutions', 'SMT Solutions', '/smt-solutions')}
@@ -171,7 +171,7 @@ export function HeaderNav() {
       {drawer && (
         <div id={`${uid}-drawer`} role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-[60] flex flex-col bg-white xl:hidden">
           <div className="flex h-[4.5rem] shrink-0 items-center justify-between border-b border-line px-6">
-            <Logo />
+            <Logo logo={logo} logoLight={logoLight} />
             <button type="button" aria-label="Close menu" className="flex size-11 items-center justify-center rounded-control border border-line" onClick={() => setDrawer(false)}>
               <X aria-hidden className="size-5" />
             </button>
