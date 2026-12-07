@@ -194,7 +194,7 @@ export const SpecificationsField: ArrayFieldClientComponent = ({ path }) => {
         <div>
           <strong>Specifications</strong>
           <p style={{ margin: '0.25rem 0 0', color: 'var(--theme-elevation-500)' }}>
-            Enter each specification and its value. Names matching an attribute for this category remain available to filters and comparisons.
+            Edit rows visually or switch to HTML to paste a manufacturer table. Matching category attributes remain available to filters and comparisons.
           </p>
         </div>
         <div style={{ display: 'flex', gap: '0.35rem', flexShrink: 0 }}>
@@ -211,6 +211,17 @@ export const SpecificationsField: ArrayFieldClientComponent = ({ path }) => {
             spellCheck={false}
             value={html}
             onChange={(event) => { setHTML(event.target.value); setHTMLMessage('') }}
+            onPaste={(event) => {
+              const clipboardHTML = event.clipboardData.getData('text/html')
+              if (!clipboardHTML) return
+              event.preventDefault()
+              const element = event.currentTarget
+              const start = element.selectionStart
+              const end = element.selectionEnd
+              setHTML((current) => `${current.slice(0, start)}${clipboardHTML}${current.slice(end)}`)
+              setHTMLMessage('Pasted HTML table. Apply to specifications to import its rows.')
+              setHTMLError(false)
+            }}
             style={{ ...inputStyle(), height: 'auto', minHeight: '20rem', resize: 'vertical', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', lineHeight: 1.5 }}
             disabled={disabled}
           />

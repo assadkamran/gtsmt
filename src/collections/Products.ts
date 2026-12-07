@@ -128,11 +128,6 @@ export const Products: CollectionConfig = {
           label: 'Specifications',
           fields: [
             {
-              name: 'specificationsHTMLImporter',
-              type: 'ui',
-              admin: { components: { Field: '/components/admin/SpecificationsHTMLImporter#SpecificationsHTMLImporter' } },
-            },
-            {
               name: 'specs',
               type: 'array',
               labels: { singular: 'Specification', plural: 'Specifications' },
