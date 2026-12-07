@@ -23,8 +23,9 @@ async function loadAttributes(req: PayloadRequest, ids: number[]): Promise<Map<n
 
 /** Value must suit the attribute's type (a number for a number, one of the listed choices, and so on). */
 const validateSpecValue: TextFieldSingleValidation = async (value, { siblingData, req }) => {
-  const attrId = idOf((siblingData as { attribute?: unknown } | undefined)?.attribute)
-  if (!attrId) return true
+  const siblings = siblingData as { attribute?: unknown; label?: unknown } | undefined
+  const attrId = idOf(siblings?.attribute)
+  if (!attrId) return typeof siblings?.label === 'string' && siblings.label.trim() ? true : 'Choose an attribute or enter a specification name.'
   const attr = (await loadAttributes(req, [attrId])).get(attrId)
   if (!attr) return true
   const r = normaliseSpecValue(attr, value)
@@ -106,16 +107,21 @@ export const Products: CollectionConfig = {
           label: 'Specifications',
           fields: [
             {
+              name: 'specificationsHTMLImporter',
+              type: 'ui',
+              admin: { components: { Field: '/components/admin/SpecificationsHTMLImporter#SpecificationsHTMLImporter' } },
+            },
+            {
               name: 'specs',
               type: 'array',
               labels: { singular: 'Specification', plural: 'Specifications' },
-              admin: { description: 'Pick an attribute, then enter its value. Only enter values confirmed from the manufacturer datasheet or your own verified data. Leave a spec out rather than guess. If the list is empty, attach attributes to the category first.' },
+              admin: { description: 'Pick a category attribute and enter a verified value. Use the paste tool above for manufacturer HTML tables; imported rows appear on the product page but do not affect filters or comparison.' },
               fields: [
                 {
                   name: 'attribute',
                   type: 'relationship',
                   relationTo: 'spec-attributes',
-                  required: true,
+                  admin: { condition: (_data, siblingData) => !siblingData?.label },
                   // Offer only the attributes attached to this product's category.
                   filterOptions: async ({ data, req }) => {
                     const categoryId = idOf((data as { category?: unknown } | undefined)?.category)
@@ -128,6 +134,21 @@ export const Products: CollectionConfig = {
                       return true
                     }
                   },
+                },
+                {
+                  name: 'label',
+                  type: 'text',
+                  maxLength: 160,
+                  admin: {
+                    condition: (_data, siblingData) => !idOf(siblingData?.attribute),
+                    description: 'Used for imported or custom specifications when no standard attribute is selected.',
+                  },
+                },
+                {
+                  name: 'section',
+                  type: 'text',
+                  maxLength: 120,
+                  admin: { condition: (_data, siblingData) => !idOf(siblingData?.attribute), description: 'Optional heading for a group of imported rows.' },
                 },
                 { name: 'value', type: 'text', required: true, validate: validateSpecValue },
                 { name: 'valueNumber', type: 'number', admin: { hidden: true, readOnly: true } },

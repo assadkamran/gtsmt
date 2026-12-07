@@ -4,7 +4,7 @@ import { Check, Download } from 'lucide-react'
 import type { Category, MachineModel, Product, ProductDocument } from '@/payload-types'
 import { divisions, getProductCounts, getRelatedProducts, getTrees, mediaOf, productHref, publishedAccessories, type CategoryTree, type Division } from '@/lib/catalogue'
 import { originOf } from '@/lib/origin'
-import { specRows, specText } from '@/lib/specs'
+import { specDisplayRows, specText } from '@/lib/specs'
 import { rfqHref, type Need } from '@/lib/rfq'
 import { abs, clip } from '@/lib/seo'
 import { Breadcrumbs } from '../Breadcrumbs'
@@ -47,7 +47,7 @@ export async function ProductView({ division, tree, category, product }: { divis
   const docs = (product.documents ?? []).filter((d): d is ProductDocument => !!d && typeof d === 'object')
   const datasheet = docs.find((d) => d.type === 'datasheet') ?? docs[0]
   const manufacturer = product.manufacturer && typeof product.manufacturer === 'object' ? product.manufacturer : null
-  const specs = specRows(product, (category.specAttributes ?? []).map((a) => (typeof a === 'object' ? a.id : a)))
+  const specs = specDisplayRows(product, (category.specAttributes ?? []).map((a) => (typeof a === 'object' ? a.id : a)))
   const features = product.features ?? []
   const applications = product.applications ?? []
   const origin = originOf(product.partOrigin)

@@ -452,11 +452,19 @@ export interface Product {
       }[]
     | null;
   /**
-   * Pick an attribute, then enter its value. Only enter values confirmed from the manufacturer datasheet or your own verified data. Leave a spec out rather than guess. If the list is empty, attach attributes to the category first.
+   * Pick a category attribute and enter a verified value. Use the paste tool above for manufacturer HTML tables; imported rows appear on the product page but do not affect filters or comparison.
    */
   specs?:
     | {
-        attribute: number | SpecAttribute;
+        attribute?: (number | null) | SpecAttribute;
+        /**
+         * Used for imported or custom specifications when no standard attribute is selected.
+         */
+        label?: string | null;
+        /**
+         * Optional heading for a group of imported rows.
+         */
+        section?: string | null;
         value: string;
         valueNumber?: number | null;
         id?: string | null;
@@ -1157,6 +1165,8 @@ export interface ProductsSelect<T extends boolean = true> {
     | T
     | {
         attribute?: T;
+        label?: T;
+        section?: T;
         value?: T;
         valueNumber?: T;
         id?: T;

@@ -73,7 +73,7 @@ async function productDoc(payload: Payload, req: PayloadRequest | undefined, id:
     })
   const specText = (p.specs ?? []).map((s) => {
     const a = s.attribute && typeof s.attribute === 'object' ? s.attribute : null
-    return a ? `${a.label} ${s.value}${a.unit ? ` ${a.unit}` : ''}` : s.value
+    return a ? `${a.label} ${s.value}${a.unit ? ` ${a.unit}` : ''}` : `${s.label ?? ''} ${s.value}`
   })
   const partList = [p.partNumber, ...(p.altPartNumbers ?? []).map((a) => a.value)].filter((x): x is string => !!x)
   const partNorm = [...new Set(partList.map(normalisePart).filter(Boolean))].join(' ')

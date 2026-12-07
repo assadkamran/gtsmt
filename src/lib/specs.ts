@@ -68,3 +68,15 @@ export function specRows(product: Pick<Product, 'specs'>, order?: number[]): Spe
 }
 
 export const specText = (r: { value: string; unit?: string | null }) => (r.unit ? `${r.value} ${r.unit}` : r.value)
+
+export type SpecDisplayRow = { label: string; value: string; unit: string | null; section: string | null }
+
+/** Rows shown on a product page, including freeform rows imported from HTML tables. */
+export function specDisplayRows(product: Pick<Product, 'specs'>, order?: number[]): SpecDisplayRow[] {
+  const structured = specRows(product, order).map(({ label, value, unit }) => ({ label, value, unit, section: null }))
+  const custom = (product.specs ?? [])
+    .filter((s) => !(s.attribute && typeof s.attribute === 'object'))
+    .map((s) => ({ label: s.label?.trim() ?? '', value: s.value, unit: null, section: s.section?.trim() || null }))
+    .filter((s) => s.label && s.value?.trim())
+  return [...structured, ...custom]
+}
