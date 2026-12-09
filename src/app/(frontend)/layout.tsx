@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 }
 
-export const viewport: Viewport = { themeColor: '#0b1124', width: 'device-width', initialScale: 1 }
+export const viewport: Viewport = { themeColor: '#ffffff', width: 'device-width', initialScale: 1 }
 
 export default async function FrontendLayout({ children }: { children: ReactNode }) {
   const s = await getSettings()
@@ -26,11 +26,8 @@ export default async function FrontendLayout({ children }: { children: ReactNode
   const sameAs = [s?.linkedin, s?.youtube].filter(Boolean)
   if (sameAs.length) org.sameAs = sameAs
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var saved=localStorage.getItem('gtsmt-theme');var theme=saved==='dark'||saved==='light'?saved:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=theme}catch(e){document.documentElement.dataset.theme='light'}})()` }} />
-      </head>
-      <body className="min-h-screen antialiased" suppressHydrationWarning>
+    <html lang="en">
+      <body className="min-h-screen antialiased">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(org).replace(/</g, '\\u003c') }} />
         <SiteHeader />
         <main id="main">{children}</main>
