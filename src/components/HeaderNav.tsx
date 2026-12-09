@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { ArrowRight, ChevronDown, Menu, Search, X } from 'lucide-react'
 import { Logo, type LogoAsset } from './Logo'
+import { ThemeToggle } from './ThemeToggle'
 import { Button } from './Button'
 import { openSearch } from './search/openSearch'
 import { equipmentGroups, partsGroups, solutionLinks, type NavGroup, type NavLink } from '@/lib/nav'
@@ -115,6 +116,7 @@ export function HeaderNav({ logo, logoLight }: { logo?: LogoAsset | null; logoLi
           <button type="button" aria-label="Search" onClick={openSearch} className="flex size-11 items-center justify-center rounded-control text-dark-900 hover:bg-surface">
             <Search aria-hidden className="size-5" />
           </button>
+          <ThemeToggle />
           <Button href="/request-a-quote" size="sm" className="px-4 sm:px-5" aria-label="Request a Quote"><span aria-hidden className="sm:hidden">Quote</span><span aria-hidden className="hidden sm:inline">Request a Quote</span></Button>
           <button
             type="button"

@@ -26,7 +26,10 @@ export default async function FrontendLayout({ children }: { children: ReactNode
   const sameAs = [s?.linkedin, s?.youtube].filter(Boolean)
   if (sameAs.length) org.sameAs = sameAs
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var saved=localStorage.getItem('gtsmt-theme');var theme=saved==='dark'||saved==='light'?saved:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=theme}catch(e){document.documentElement.dataset.theme='light'}})()` }} />
+      </head>
       <body className="min-h-screen antialiased" suppressHydrationWarning>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(org).replace(/</g, '\\u003c') }} />
         <SiteHeader />

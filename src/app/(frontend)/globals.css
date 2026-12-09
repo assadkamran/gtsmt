@@ -110,3 +110,44 @@
     }
   }
 }
+
+
+/* Site-wide day/night palette. The saved preference is applied before first paint in the root layout. */
+@layer utilities {
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --color-ink: #e5eaf5;
+    --color-muted: #aab6cf;
+    --color-line: #2b3650;
+    --color-field: #71809f;
+    --color-accent-text: #9eb7ff;
+    --color-accent-tint: #1b2b55;
+    --color-surface: #101829;
+    --color-placeholder: #1b2740;
+    --color-placeholder-text: #b2c0df;
+    --color-error: #ff9891;
+    --color-error-bg: #401f23;
+    --color-error-line: #754047;
+    --color-error-ink: #ffd5d1;
+    --color-warn-bg: #3b2c18;
+    --color-warn-border: #a8752f;
+    --color-warn-text: #f3d8a8;
+    background-color: #080d19;
+    color: var(--color-ink);
+  }
+  html[data-theme="dark"] body { background-color: #080d19; color: var(--color-ink); }
+  html[data-theme="dark"] .bg-white { background-color: #111827; }
+  html[data-theme="dark"] .bg-surface { background-color: #0d1423; }
+  html[data-theme="dark"] .text-dark-900 { color: #f2f5fc; }
+  html[data-theme="dark"] .text-ink { color: #e1e7f2; }
+  html[data-theme="dark"] .text-muted { color: #aab6cf; }
+  html[data-theme="dark"] .text-accent-text { color: #9eb7ff; }
+  html[data-theme="dark"] .border-line { border-color: #2b3650; }
+  html[data-theme="dark"] .bg-placeholder { background-color: #1b2740; }
+  html[data-theme="dark"] .text-placeholder-text { color: #b2c0df; }
+  html[data-theme="dark"] .bg-accent-tint { background-color: #1b2b55; }
+  html[data-theme="dark"] .text-error-ink { color: #ffd5d1; }
+  html[data-theme="dark"] [class~="bg-[#f3f6ff]"] { background-color: #17223a; }
+  html[data-theme="dark"] [class~="peer-checked:bg-[#eef2ff]"] { background-color: #1b2b55; }
+  html[data-theme="dark"] header img { filter: brightness(0) invert(1) !important; }
+}
